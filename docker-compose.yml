@@ -1,0 +1,45 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: intercop_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: intercop_db
+      MYSQL_USER: intercop_user
+      MYSQL_PASSWORD: intercop_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - intercop_network
+
+  backend:
+    build:
+      context: ./backend
+    container_name: intercop_backend
+    restart: always
+    ports:
+      - "4000:4000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=intercop_user
+      - DB_PASSWORD=intercop_password
+      - DB_NAME=intercop_db
+      - PORT=4000
+    depends_on:
+      - db
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - intercop_network
+
+networks:
+  intercop_network:
+    driver: bridge
+
+volumes:
+  db_data:
